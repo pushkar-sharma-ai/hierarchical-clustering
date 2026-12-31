@@ -1,0 +1,53 @@
+model,brand,price_rs,ram_gb,battery_mah,camera_mp,weight_g,screen_inch
+Lumo Pocket 19,Lumo,"₹38,599",8,3300,50,147,6.0
+Aurix Armor 3,Aurix,14499,6GB,7200,48,279,6.6
+Zentra Ultra 28,Zentra,89799,16,4600 mAh,108,205,6.6
+Aurix Spark 26,aurix,"₹7,699",6GB,5100,8,197,6.6
+Vexa Nova 8,Vexa,21699,8,4900,50,190,6.8
+Zentra Spark 32,Zentra,8199,4GB,4900,13,193,6.6
+Aurix Rock 17,Aurix,"₹17,799",6,7600 mAh,,282,6.2
+Lumo Armor 24,Lumo,19999,6GB,8400,48,282,6.4
+Vexa Mini 16,VEXA,47799,8,3300,50,140,6.0
+Kovo Ultra 11,Kovo,"₹94,499",12GB,5100,108,208,6.9
+Kovo Elite 23,Kovo,79799,16,4600 mAh,108,203,6.7
+Zentra Rock 23,Zentra,19399,6GB,8200,13,272,6.4
+Zentra Pulse 21,Zentra,"₹34,699",8,4800,50,182,65.0
+Vexa Edge 18,Vexa,22199,8GB,4900,64,167,6.7
+Vexa Elite 23,vexa ,71399,16,4600 mAh,108,207,6.7
+Aurix Mini 34,Aurix,"₹46,999",8GB,3100,50,138,5.7
+Zentra Edge 11,Zentra,28599,8,5500,64,178,6.6
+Vexa Spark 15,Vexa,8699,3GB,5000,13,203,6.4
+Vexa Elite 3,Vexa,"₹83,599",12,4800 mAh,108,207,6.8
+Lumo Pulse 37,Lumo,26999,8GB,4900,50,172,6.7
+Vexa Ultra 17,Vexa,86499,12,4600,108,201,6.8
+Kovo Spark 34,Kovo ,"₹8,699",3GB,4800,8,200,6.5
+Vexa Neo 17,Vexa,43399,8,3600 mAh,64,149,5.9
+Aurix Spark 30,Aurix,11299,6GB,5000,13,203,6.5
+Zentra Elite 5,Zentra,"₹82,299",12,4700,108,207,6.9
+Aurix Mini 10,Aurix,46699,8GB,3500,,152,6.0
+Zentra Titan 37,Zentra,14199,6,7300 mAh,50,285,6.4
+Vexa Pulse 6,Vexa,"₹20,599",8GB,4600,64,173,6.8
+Vexa Neo 15,Vexa,43899,8,3600,64,155,6.0
+Aurix Go 22,Aurix,8699,4GB,5200,8,208,6.7
+Vexa Go 38,Vexa,"₹8,699",6,4800 mAh,13,201,58.0
+Aurix Lite 29,Aurix,7699,4GB,4600,16,199,6.6
+Zentra Spark 13,Zentra,6099,6,4800,13,194,6.4
+Aurix Pulse 28,Aurix,"₹29,399",8GB,5300,50,177,6.6
+Lumo Ultra 13,Lumo,73499,12,4700 mAh,108,209,6.6
+Zentra Pocket 36,Zentra,49699,8GB,3900,50,145,6.0
+Vexa Nova 15,Vexa,"₹23,599",8,4900,64,180,6.7
+Zentra Rock 6,Zentra,20199,6GB,7400,13,281,6.4
+Vexa Elite 4,Vexa,85099,12,4500 mAh,108,207,7.0
+Aurix Neo 5,Aurix,"₹50,099",8GB,3800,64,158,5.9
+Zentra Go 5,Zentra,9899,6,5100,13,205,6.3
+Zentra Rock 16,Zentra,21099,6GB,7500,50,281,6.7
+Kovo Edge 37,Kovo,"₹28,399",8,5000 mAh,64,188,6.5
+Zentra Nova 26,Zentra,27599,8GB,5300,64,178,6.8
+Aurix Rock 36,Aurix,16399,6,7300,13,282,6.4
+Lumo Pro Max 11,Lumo,"₹79,999",12GB,4900,108,199,6.7
+Zentra Spark 37,Zentra,9499,4,4900 mAh,8,204,6.4
+Kovo Titan 29,Kovo,17699,6GB,7100,13,277,6.4
+Lumo Edge 8,Lumo,"₹26,299",8,4700,64,187,6.7
+Lumo Neo 21,Lumo,39999,8GB,3700,64,140,6.0
+Vexa Nova 8,Vexa,21699,8,4900,50,190,6.8
+Lumo Pulse 37,Lumo,26999,8GB,4900,50,172,6.7
