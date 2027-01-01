@@ -25,7 +25,17 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-DATA_PATH = Path(__file__).parent / "data" / "phone_specs.csv"
+BASE_DIR = Path(__file__).parent
+
+possible_paths = [
+    BASE_DIR / "data" / "phone_specs.csv",
+    BASE_DIR / "phone_specs.csv",
+]
+
+DATA_PATH = next(
+    (path for path in possible_paths if path.is_file()),
+    None
+)
 FEATURES = ["price_rs", "ram_gb", "battery_mah", "camera_mp", "weight_g", "screen_inch"]
 CLUSTER_NAMES = {
     0: "Budget",
