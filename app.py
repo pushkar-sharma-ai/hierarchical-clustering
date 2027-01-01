@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from pathlib import Path
+import base64
+import io
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -25,16 +26,42 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-BASE_DIR = Path(__file__).parent
-
-possible_paths = [
-    BASE_DIR / "data" / "phone_specs.csv",
-    BASE_DIR / "phone_specs.csv",
-]
-
-DATA_PATH = next(
-    (path for path in possible_paths if path.is_file()),
-    None
+DATASET_B64 = (
+    "bW9kZWwsYnJhbmQscHJpY2VfcnMscmFtX2diLGJhdHRlcnlfbWFoLGNhbWVyYV9tcCx3ZWlnaHRfZyxzY3JlZW5faW5jaApMdW1v"
+    "IFBvY2tldCAxOSxMdW1vLCLigrkzOCw1OTkiLDgsMzMwMCw1MCwxNDcsNi4wCkF1cml4IEFybW9yIDMsQXVyaXgsMTQ0OTksNkdC"
+    "LDcyMDAsNDgsMjc5LDYuNgpaZW50cmEgVWx0cmEgMjgsWmVudHJhLDg5Nzk5LDE2LDQ2MDAgbUFoLDEwOCwyMDUsNi42CkF1cml4"
+    "IFNwYXJrIDI2LGF1cml4LCLigrk3LDY5OSIsNkdCLDUxMDAsOCwxOTcsNi42ClZleGEgTm92YSA4LFZleGEsMjE2OTksOCw0OTAw"
+    "LDUwLDE5MCw2LjgKWmVudHJhIFNwYXJrIDMyLFplbnRyYSw4MTk5LDRHQiw0OTAwLDEzLDE5Myw2LjYKQXVyaXggUm9jayAxNyxB"
+    "dXJpeCwi4oK5MTcsNzk5Iiw2LDc2MDAgbUFoLCwyODIsNi4yCkx1bW8gQXJtb3IgMjQsTHVtbywxOTk5OSw2R0IsODQwMCw0OCwy"
+    "ODIsNi40ClZleGEgTWluaSAxNixWRVhBLDQ3Nzk5LDgsMzMwMCw1MCwxNDAsNi4wCktvdm8gVWx0cmEgMTEsS292bywi4oK5OTQs"
+    "NDk5IiwxMkdCLDUxMDAsMTA4LDIwOCw2LjkKS292byBFbGl0ZSAyMyxLb3ZvLDc5Nzk5LDE2LDQ2MDAgbUFoLDEwOCwyMDMsNi43"
+    "ClplbnRyYSBSb2NrIDIzLFplbnRyYSwxOTM5OSw2R0IsODIwMCwxMywyNzIsNi40ClplbnRyYSBQdWxzZSAyMSxaZW50cmEsIuKC"
+    "uTM0LDY5OSIsOCw0ODAwLDUwLDE4Miw2NS4wClZleGEgRWRnZSAxOCxWZXhhLDIyMTk5LDhHQiw0OTAwLDY0LDE2Nyw2LjcKVmV4"
+    "YSBFbGl0ZSAyMyx2ZXhhICw3MTM5OSwxNiw0NjAwIG1BaCwxMDgsMjA3LDYuNwpBdXJpeCBNaW5pIDM0LEF1cml4LCLigrk0Niw5"
+    "OTkiLDhHQiwzMTAwLDUwLDEzOCw1LjcKWmVudHJhIEVkZ2UgMTEsWmVudHJhLDI4NTk5LDgsNTUwMCw2NCwxNzgsNi42ClZleGEg"
+    "U3BhcmsgMTUsVmV4YSw4Njk5LDNHQiw1MDAwLDEzLDIwMyw2LjQKVmV4YSBFbGl0ZSAzLFZleGEsIuKCuTgzLDU5OSIsMTIsNDgw"
+    "MCBtQWgsMTA4LDIwNyw2LjgKTHVtbyBQdWxzZSAzNyxMdW1vLDI2OTk5LDhHQiw0OTAwLDUwLDE3Miw2LjcKVmV4YSBVbHRyYSAx"
+    "NyxWZXhhLDg2NDk5LDEyLDQ2MDAsMTA4LDIwMSw2LjgKS292byBTcGFyayAzNCxLb3ZvICwi4oK5OCw2OTkiLDNHQiw0ODAwLDgs"
+    "MjAwLDYuNQpWZXhhIE5lbyAxNyxWZXhhLDQzMzk5LDgsMzYwMCBtQWgsNjQsMTQ5LDUuOQpBdXJpeCBTcGFyayAzMCxBdXJpeCwx"
+    "MTI5OSw2R0IsNTAwMCwxMywyMDMsNi41ClplbnRyYSBFbGl0ZSA1LFplbnRyYSwi4oK5ODIsMjk5IiwxMiw0NzAwLDEwOCwyMDcs"
+    "Ni45CkF1cml4IE1pbmkgMTAsQXVyaXgsNDY2OTksOEdCLDM1MDAsLDE1Miw2LjAKWmVudHJhIFRpdGFuIDM3LFplbnRyYSwxNDE5"
+    "OSw2LDczMDAgbUFoLDUwLDI4NSw2LjQKVmV4YSBQdWxzZSA2LFZleGEsIuKCuTIwLDU5OSIsOEdCLDQ2MDAsNjQsMTczLDYuOApW"
+    "ZXhhIE5lbyAxNSxWZXhhLDQzODk5LDgsMzYwMCw2NCwxNTUsNi4wCkF1cml4IEdvIDIyLEF1cml4LDg2OTksNEdCLDUyMDAsOCwy"
+    "MDgsNi43ClZleGEgR28gMzgsVmV4YSwi4oK5OCw2OTkiLDYsNDgwMCBtQWgsMTMsMjAxLDU4LjAKQXVyaXggTGl0ZSAyOSxBdXJp"
+    "eCw3Njk5LDRHQiw0NjAwLDE2LDE5OSw2LjYKWmVudHJhIFNwYXJrIDEzLFplbnRyYSw2MDk5LDYsNDgwMCwxMywxOTQsNi40CkF1"
+    "cml4IFB1bHNlIDI4LEF1cml4LCLigrkyOSwzOTkiLDhHQiw1MzAwLDUwLDE3Nyw2LjYKTHVtbyBVbHRyYSAxMyxMdW1vLDczNDk5"
+    "LDEyLDQ3MDAgbUFoLDEwOCwyMDksNi42ClplbnRyYSBQb2NrZXQgMzYsWmVudHJhLDQ5Njk5LDhHQiwzOTAwLDUwLDE0NSw2LjAK"
+    "VmV4YSBOb3ZhIDE1LFZleGEsIuKCuTIzLDU5OSIsOCw0OTAwLDY0LDE4MCw2LjcKWmVudHJhIFJvY2sgNixaZW50cmEsMjAxOTks"
+    "NkdCLDc0MDAsMTMsMjgxLDYuNApWZXhhIEVsaXRlIDQsVmV4YSw4NTA5OSwxMiw0NTAwIG1BaCwxMDgsMjA3LDcuMApBdXJpeCBO"
+    "ZW8gNSxBdXJpeCwi4oK5NTAsMDk5Iiw4R0IsMzgwMCw2NCwxNTgsNS45ClplbnRyYSBHbyA1LFplbnRyYSw5ODk5LDYsNTEwMCwx"
+    "MywyMDUsNi4zClplbnRyYSBSb2NrIDE2LFplbnRyYSwyMTA5OSw2R0IsNzUwMCw1MCwyODEsNi43Cktvdm8gRWRnZSAzNyxLb3Zv"
+    "LCLigrkyOCwzOTkiLDgsNTAwMCBtQWgsNjQsMTg4LDYuNQpaZW50cmEgTm92YSAyNixaZW50cmEsMjc1OTksOEdCLDUzMDAsNjQs"
+    "MTc4LDYuOApBdXJpeCBSb2NrIDM2LEF1cml4LDE2Mzk5LDYsNzMwMCwxMywyODIsNi40Ckx1bW8gUHJvIE1heCAxMSxMdW1vLCLi"
+    "grk3OSw5OTkiLDEyR0IsNDkwMCwxMDgsMTk5LDYuNwpaZW50cmEgU3BhcmsgMzcsWmVudHJhLDk0OTksNCw0OTAwIG1BaCw4LDIw"
+    "NCw2LjQKS292byBUaXRhbiAyOSxLb3ZvLDE3Njk5LDZHQiw3MTAwLDEzLDI3Nyw2LjQKTHVtbyBFZGdlIDgsTHVtbywi4oK5MjYs"
+    "Mjk5Iiw4LDQ3MDAsNjQsMTg3LDYuNwpMdW1vIE5lbyAyMSxMdW1vLDM5OTk5LDhHQiwzNzAwLDY0LDE0MCw2LjAKVmV4YSBOb3Zh"
+    "IDgsVmV4YSwyMTY5OSw4LDQ5MDAsNTAsMTkwLDYuOApMdW1vIFB1bHNlIDM3LEx1bW8sMjY5OTksOEdCLDQ5MDAsNTAsMTcyLDYu"
+    "Nwo="
 )
 FEATURES = ["price_rs", "ram_gb", "battery_mah", "camera_mp", "weight_g", "screen_inch"]
 CLUSTER_NAMES = {
@@ -55,18 +82,15 @@ CLUSTER_DESCRIPTIONS = {
 st.markdown(
     """
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
-
       :root { color-scheme: light; }
       html, body, [data-testid="stAppViewContainer"],
       [data-testid="stMain"], [data-testid="stHeader"],
       .stApp, .stAppViewContainer {
         background: #ffffff !important;
         color: #000000 !important;
-        font-family: 'DM Sans', sans-serif !important;
       }
 
-      /* All Streamlit text is black. */
+      /* Make every Streamlit text element black. */
       .stApp, .stApp *,
       [data-testid="stSidebar"], [data-testid="stSidebar"] *,
       [data-testid="stMarkdownContainer"],
@@ -80,9 +104,6 @@ st.markdown(
       [data-testid="stRadio"] *,
       [data-testid="stSelectbox"] *,
       [data-testid="stMultiSelect"] *,
-      [data-testid="stTextInput"] *,
-      [data-testid="stNumberInput"] *,
-      [data-testid="stAlert"] *,
       [role="listbox"] *, [role="option"] {
         color: #000000 !important;
       }
@@ -93,16 +114,7 @@ st.markdown(
         border-right: 1px solid #dddddd !important;
       }
 
-      [data-testid="stHeader"], [data-testid="stToolbar"] {
-        background: #ffffff !important;
-      }
-
-      h1, h2, h3, h4, h5, h6 {
-        font-family: 'Space Grotesk', sans-serif !important;
-        color: #000000 !important;
-      }
-
-      p, label, span, small, li, div,
+      h1, h2, h3, h4, h5, h6, p, label, span, small, li,
       .stMarkdown, .stCaption, .stText, .stRadio, .stSelectbox {
         color: #000000 !important;
       }
@@ -116,7 +128,7 @@ st.markdown(
       [data-testid="stMetric"] {
         background: #ffffff !important;
         border: 1px solid #dddddd !important;
-        border-radius: 18px !important;
+        border-radius: 16px !important;
         padding: 17px 18px !important;
         box-shadow: none !important;
       }
@@ -127,10 +139,11 @@ st.markdown(
         color: #000000 !important;
       }
 
-      [data-testid="stDataFrame"], [data-testid="stTable"] {
+      [data-testid="stDataFrame"],
+      [data-testid="stTable"] {
         background: #ffffff !important;
         border: 1px solid #dddddd !important;
-        border-radius: 16px !important;
+        border-radius: 12px !important;
         overflow: hidden;
       }
 
@@ -138,7 +151,7 @@ st.markdown(
         background: #ffffff !important;
         color: #000000 !important;
         border: 1px solid #dddddd !important;
-        border-radius: 18px !important;
+        border-radius: 16px !important;
         box-shadow: none !important;
       }
 
@@ -147,8 +160,6 @@ st.markdown(
       .sidebar-logo span, .sidebar-sub, .small-note {
         color: #000000 !important;
       }
-
-      .hero:after { display: none !important; }
 
       .pill {
         display: inline-block;
@@ -168,7 +179,6 @@ st.markdown(
         background: #ffffff !important;
         color: #000000 !important;
         border-color: #bdbdbd !important;
-        border-radius: 10px !important;
       }
 
       [data-baseweb="popover"], [data-baseweb="menu"],
@@ -193,11 +203,17 @@ st.markdown(
         border-color: #555555 !important;
       }
 
-      [data-testid="stAlert"] {
-        background: #f7f7f7 !important;
-        border: 1px solid #dddddd !important;
+      [data-testid="stHeader"] {
+        background: #ffffff !important;
       }
 
+      [data-testid="stToolbar"] {
+        background: #ffffff !important;
+      }
+
+      hr { border-color: #dddddd !important; }
+
+      /* Streamlit dataframe grid theme variables. */
       [data-testid="stDataFrame"] {
         --gdg-bg-cell: #ffffff;
         --gdg-bg-cell-medium: #f7f7f7;
@@ -206,7 +222,62 @@ st.markdown(
         --gdg-border-color: #dddddd;
       }
 
-      hr { border-color: #dddddd !important; }
+      /* Remove every decorative text highlight, badge fill, and alert fill. */
+      .stApp mark,
+      .stApp .pill,
+      .stApp [data-testid="stMetricDelta"],
+      .stApp [data-testid="stAlert"],
+      .stApp [data-testid="stAlert"] *,
+      .stApp [data-testid="stNotification"],
+      .stApp [data-testid="stNotification"] *,
+      .stApp [data-baseweb="tag"],
+      .stApp [data-baseweb="tag"] *,
+      .stApp [data-testid="stStatusWidget"],
+      .stApp [data-testid="stStatusWidget"] * {
+        background: transparent !important;
+        background-color: transparent !important;
+        color: #000000 !important;
+        border: none !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+      }
+
+      .stApp mark,
+      .stApp .pill,
+      .stApp [data-testid="stMetricDelta"],
+      .stApp [data-baseweb="tag"] {
+        padding: 0 !important;
+        border-radius: 0 !important;
+      }
+
+      /* Plain black text only: remove all decorative text highlights and badge fills. */
+      .stApp mark,
+      .stApp .pill,
+      .stApp [data-testid="stMetricDelta"],
+      .stApp [data-baseweb="tag"],
+      .stApp [data-testid="stAlert"],
+      .stApp [data-testid="stAlert"] *,
+      .stApp [data-testid="stNotification"],
+      .stApp [data-testid="stNotification"] *,
+      .stApp [data-testid="stToast"],
+      .stApp [data-testid="stToast"] *,
+      .stApp [data-testid="stStatusWidget"],
+      .stApp [data-testid="stStatusWidget"] * {
+        background: transparent !important;
+        background-color: transparent !important;
+        color: #000000 !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+      }
+
+      .stApp mark,
+      .stApp .pill,
+      .stApp [data-testid="stMetricDelta"],
+      .stApp [data-baseweb="tag"] {
+        padding: 0 !important;
+        border-radius: 0 !important;
+      }
 
       @media (prefers-reduced-motion: reduce) {
         *, *:before, *:after {
@@ -221,14 +292,12 @@ st.markdown(
 
 
 # -----------------------------------------------------------------------------
-# Fixed, bundled dataset. Intentionally no file_uploader is provided in this app.
+# Fixed, bundled dataset. No CSV upload control is provided in this app.
 # -----------------------------------------------------------------------------
 @st.cache_data(show_spinner=False)
 def load_and_clean_data() -> tuple[pd.DataFrame, dict[str, int]]:
-    if not DATA_PATH.exists():
-        raise FileNotFoundError(f"Dataset not found: {DATA_PATH}")
-
-    raw = pd.read_csv(DATA_PATH)
+    # The fixed project dataset is embedded in this file; no upload or CSV path is needed.
+    raw = pd.read_csv(io.BytesIO(base64.b64decode(DATASET_B64)))
     required = {"model", "brand", "price_rs", "ram_gb", "battery_mah", "camera_mp", "weight_g", "screen_inch"}
     missing_columns = required.difference(raw.columns)
     if missing_columns:
@@ -455,8 +524,8 @@ elif page == "Cluster Lab":
         st.markdown("#### Hierarchical tree")
         st.caption("Each merge joins two observations or groups. The vertical distance represents the merge distance.")
         fig, ax = plt.subplots(figsize=(15, 6.5))
-        fig.patch.set_facecolor("#ffffff")
-        ax.set_facecolor("#ffffff")
+        fig.patch.set_facecolor("white")
+        ax.set_facecolor("white")
         dendrogram(tree, labels=phones["model"].tolist(), leaf_rotation=90, leaf_font_size=7, ax=ax,
                    color_threshold=None, above_threshold_color="#333333")
         ax.set_ylabel("Merge distance", color="#000000")
@@ -560,4 +629,3 @@ st.markdown(
     'Interactive assignment: Nearest Centroid</div>',
     unsafe_allow_html=True,
 )
-
