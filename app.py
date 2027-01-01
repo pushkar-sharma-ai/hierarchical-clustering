@@ -25,10 +25,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-PROJECT_DIR = Path(__file__).resolve().parent
-# Accept either layout: CSV inside a `data` folder OR beside app.py.
-DATA_CANDIDATES = [PROJECT_DIR / "data" / "phone_specs.csv", PROJECT_DIR / "phone_specs.csv"]
-DATA_PATH = next((candidate for candidate in DATA_CANDIDATES if candidate.is_file()), DATA_CANDIDATES[0])
+DATA_PATH = Path(__file__).parent / "data" / "phone_specs.csv"
 FEATURES = ["price_rs", "ram_gb", "battery_mah", "camera_mp", "weight_g", "screen_inch"]
 CLUSTER_NAMES = {
     0: "Budget",
@@ -49,61 +46,164 @@ st.markdown(
     """
     <style>
       @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
-      :root {
-        --bg: #08111f; --panel: #101d30; --panel2: #14243a;
-        --text: #edf4ff; --muted: #9aacc4; --line: rgba(166,190,220,.15);
-        --cyan: #63e2d0; --blue: #78aaff; --violet: #b79aff;
+
+      :root { color-scheme: light; }
+      html, body, [data-testid="stAppViewContainer"],
+      [data-testid="stMain"], [data-testid="stHeader"],
+      .stApp, .stAppViewContainer {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-family: 'DM Sans', sans-serif !important;
       }
-      html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
-      .stApp { background:
-        radial-gradient(circle at 80% 0%, rgba(66,128,205,.16), transparent 28%),
-        radial-gradient(circle at 5% 25%, rgba(77,221,201,.08), transparent 24%),
-        var(--bg); color: var(--text); }
-      [data-testid="stHeader"] { background: rgba(8,17,31,.72); }
-      [data-testid="stSidebar"] { background: linear-gradient(180deg,#0d1a2b,#0a1423); border-right:1px solid var(--line); }
-      [data-testid="stSidebar"] * { color: var(--text); }
-      h1,h2,h3 { font-family:'Space Grotesk',sans-serif !important; letter-spacing:-.035em; }
-      h1 { color:var(--text); }
-      p, label, .stCaption { color:var(--muted); }
-      .block-container { padding-top: 1.6rem; padding-bottom: 3rem; max-width: 1500px; }
-      [data-testid="stMetric"] { background:linear-gradient(145deg,rgba(20,36,58,.96),rgba(13,27,45,.96));
-        border:1px solid var(--line); padding:17px 18px; border-radius:18px;
-        animation: riseIn .65s ease both; box-shadow:0 12px 35px rgba(0,0,0,.12); }
-      [data-testid="stMetricLabel"] { color:#9aacc4 !important; }
-      [data-testid="stMetricValue"] { color:#f2f7ff !important; font-family:'Space Grotesk',sans-serif; }
-      [data-testid="stMetricDelta"] { color:var(--cyan) !important; }
-      div[data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:16px; overflow:hidden; }
-      .hero { padding:30px 32px; border-radius:24px; border:1px solid rgba(142,181,227,.20);
-        background:linear-gradient(115deg,rgba(22,47,75,.96),rgba(15,29,49,.88) 58%,rgba(33,48,79,.8));
-        box-shadow:0 20px 55px rgba(0,0,0,.2); position:relative; overflow:hidden;
-        animation: fadeUp .7s ease both; }
-      .hero:after { content:''; position:absolute; width:280px;height:280px;right:-90px;top:-140px;
-        border-radius:50%;background:rgba(99,226,208,.12);filter:blur(2px); }
-      .eyebrow { color:var(--cyan); text-transform:uppercase; letter-spacing:.18em; font-size:.72rem; font-weight:700; }
-      .hero-title { font-family:'Space Grotesk',sans-serif; font-size:clamp(2rem,4vw,3.2rem); line-height:1.08;
-        font-weight:700; margin:12px 0 10px; color:#f4f8ff; }
-      .hero-copy { font-size:1rem; color:#b5c5da; max-width:760px; line-height:1.7; }
-      .section-kicker { color:var(--cyan); font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; font-weight:700; margin-bottom:5px; }
-      .soft-card { background:linear-gradient(145deg,rgba(18,34,55,.94),rgba(14,27,45,.94));
-        border:1px solid var(--line); border-radius:18px; padding:18px 20px; min-height:120px; }
-      .soft-card h3 { margin:0 0 8px 0; color:#eff6ff; font-size:1.02rem; }
-      .soft-card p { margin:0; font-size:.9rem; line-height:1.55; }
-      .pill { display:inline-block; border:1px solid rgba(99,226,208,.30); color:var(--cyan);
-        background:rgba(99,226,208,.08); padding:5px 10px; border-radius:99px; font-size:.75rem; font-weight:700; }
-      .sidebar-brand { padding:8px 4px 24px; }
-      .sidebar-logo { font-family:'Space Grotesk',sans-serif; font-size:1.55rem; font-weight:700; color:#f3f8ff; }
-      .sidebar-logo span { color:var(--cyan); }
-      .sidebar-sub { color:#8ea2bc; font-size:.78rem; margin-top:3px; }
-      .small-note { color:#8296b1; font-size:.78rem; line-height:1.5; }
-      .stButton button, .stFormSubmitButton button { border-radius:12px; border:1px solid rgba(99,226,208,.35);
-        background:linear-gradient(100deg,#54cdbd,#6ca7ff); color:#071624; font-weight:700; }
-      .stButton button:hover, .stFormSubmitButton button:hover { border-color:#b8fff4; color:#061421; transform:translateY(-1px); }
-      div[data-baseweb="select"] > div, .stNumberInput input, .stTextInput input {
-        background:#101f33 !important; border-color:var(--line) !important; color:#eef5ff !important; border-radius:10px !important; }
-      hr { border-color:var(--line); }
-      @keyframes fadeUp { from {opacity:0; transform:translateY(14px)} to {opacity:1; transform:translateY(0)} }
-      @keyframes riseIn { from {opacity:0; transform:translateY(12px)} to {opacity:1; transform:translateY(0)} }
-      @media (prefers-reduced-motion: reduce) { *, *:before, *:after { animation:none !important; transition:none !important; } }
+
+      /* All Streamlit text is black. */
+      .stApp, .stApp *,
+      [data-testid="stSidebar"], [data-testid="stSidebar"] *,
+      [data-testid="stMarkdownContainer"],
+      [data-testid="stMarkdownContainer"] *,
+      [data-testid="stCaptionContainer"],
+      [data-testid="stCaptionContainer"] *,
+      [data-testid="stMetric"] *,
+      [data-testid="stDataFrame"] *,
+      [data-testid="stTable"] *,
+      [data-testid="stTabs"] *,
+      [data-testid="stRadio"] *,
+      [data-testid="stSelectbox"] *,
+      [data-testid="stMultiSelect"] *,
+      [data-testid="stTextInput"] *,
+      [data-testid="stNumberInput"] *,
+      [data-testid="stAlert"] *,
+      [role="listbox"] *, [role="option"] {
+        color: #000000 !important;
+      }
+
+      [data-testid="stSidebar"],
+      [data-testid="stSidebar"] > div {
+        background: #ffffff !important;
+        border-right: 1px solid #dddddd !important;
+      }
+
+      [data-testid="stHeader"], [data-testid="stToolbar"] {
+        background: #ffffff !important;
+      }
+
+      h1, h2, h3, h4, h5, h6 {
+        font-family: 'Space Grotesk', sans-serif !important;
+        color: #000000 !important;
+      }
+
+      p, label, span, small, li, div,
+      .stMarkdown, .stCaption, .stText, .stRadio, .stSelectbox {
+        color: #000000 !important;
+      }
+
+      .block-container {
+        padding-top: 1.6rem;
+        padding-bottom: 3rem;
+        max-width: 1500px;
+      }
+
+      [data-testid="stMetric"] {
+        background: #ffffff !important;
+        border: 1px solid #dddddd !important;
+        border-radius: 18px !important;
+        padding: 17px 18px !important;
+        box-shadow: none !important;
+      }
+
+      [data-testid="stMetricLabel"],
+      [data-testid="stMetricValue"],
+      [data-testid="stMetricDelta"] {
+        color: #000000 !important;
+      }
+
+      [data-testid="stDataFrame"], [data-testid="stTable"] {
+        background: #ffffff !important;
+        border: 1px solid #dddddd !important;
+        border-radius: 16px !important;
+        overflow: hidden;
+      }
+
+      .hero, .soft-card, .metric-card {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #dddddd !important;
+        border-radius: 18px !important;
+        box-shadow: none !important;
+      }
+
+      .hero-title, .hero-copy, .eyebrow, .section-kicker,
+      .soft-card h3, .soft-card p, .pill, .sidebar-logo,
+      .sidebar-logo span, .sidebar-sub, .small-note {
+        color: #000000 !important;
+      }
+
+      .hero:after { display: none !important; }
+
+      .pill {
+        display: inline-block;
+        background: #f5f5f5 !important;
+        border: 1px solid #cccccc !important;
+        color: #000000 !important;
+        padding: 5px 10px;
+        border-radius: 99px;
+        font-size: .75rem;
+        font-weight: 700;
+      }
+
+      div[data-baseweb="select"] > div,
+      div[data-baseweb="select"] *,
+      .stNumberInput input, .stTextInput input,
+      .stTextArea textarea, [data-baseweb="input"] input {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border-color: #bdbdbd !important;
+        border-radius: 10px !important;
+      }
+
+      [data-baseweb="popover"], [data-baseweb="menu"],
+      [role="listbox"], [role="option"] {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
+      .stButton button, .stFormSubmitButton button,
+      .stDownloadButton button {
+        background: #f2f2f2 !important;
+        color: #000000 !important;
+        border: 1px solid #999999 !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+      }
+
+      .stButton button:hover, .stFormSubmitButton button:hover,
+      .stDownloadButton button:hover {
+        background: #e8e8e8 !important;
+        color: #000000 !important;
+        border-color: #555555 !important;
+      }
+
+      [data-testid="stAlert"] {
+        background: #f7f7f7 !important;
+        border: 1px solid #dddddd !important;
+      }
+
+      [data-testid="stDataFrame"] {
+        --gdg-bg-cell: #ffffff;
+        --gdg-bg-cell-medium: #f7f7f7;
+        --gdg-text-dark: #000000;
+        --gdg-text-medium: #000000;
+        --gdg-border-color: #dddddd;
+      }
+
+      hr { border-color: #dddddd !important; }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *:before, *:after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
     </style>
     """,
     unsafe_allow_html=True,
@@ -115,12 +215,8 @@ st.markdown(
 # -----------------------------------------------------------------------------
 @st.cache_data(show_spinner=False)
 def load_and_clean_data() -> tuple[pd.DataFrame, dict[str, int]]:
-    if not DATA_PATH.is_file():
-        expected = "\n".join(f"- {path}" for path in DATA_CANDIDATES)
-        raise FileNotFoundError(
-            "phone_specs.csv was not found. Put the CSV either in a 'data' subfolder "
-            "or in the same folder as app.py. Checked these locations:\n" + expected
-        )
+    if not DATA_PATH.exists():
+        raise FileNotFoundError(f"Dataset not found: {DATA_PATH}")
 
     raw = pd.read_csv(DATA_PATH)
     required = {"model", "brand", "price_rs", "ram_gb", "battery_mah", "camera_mp", "weight_g", "screen_inch"}
@@ -274,8 +370,8 @@ if page == "Overview":
         counts = counts.sort_values("Segment")
         fig = px.bar(counts, x="Segment", y="Phones", color="Segment", text="Phones")
         fig.update_traces(textposition="outside", marker_line_width=0)
-        fig.update_layout(template="plotly_dark", height=330, margin=dict(l=10, r=10, t=20, b=10),
-                          paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", showlegend=False,
+        fig.update_layout(template="plotly_white", height=330, margin=dict(l=10, r=10, t=20, b=10),
+                          paper_bgcolor="#ffffff", plot_bgcolor="#ffffff", font=dict(color="#000000"), showlegend=False,
                           xaxis_title="", yaxis_title="Number of phones")
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
     with right:
@@ -349,17 +445,17 @@ elif page == "Cluster Lab":
         st.markdown("#### Hierarchical tree")
         st.caption("Each merge joins two observations or groups. The vertical distance represents the merge distance.")
         fig, ax = plt.subplots(figsize=(15, 6.5))
-        fig.patch.set_facecolor("#101d30")
-        ax.set_facecolor("#101d30")
+        fig.patch.set_facecolor("#ffffff")
+        ax.set_facecolor("#ffffff")
         dendrogram(tree, labels=phones["model"].tolist(), leaf_rotation=90, leaf_font_size=7, ax=ax,
-                   color_threshold=None, above_threshold_color="#83aaff")
-        ax.set_ylabel("Merge distance", color="#c4d3e6")
-        ax.set_xlabel("Phone models", color="#c4d3e6")
-        ax.set_title("Ward linkage dendrogram", color="#f0f6ff", pad=14, fontsize=15, fontweight="bold")
-        ax.tick_params(colors="#a8bad0", labelsize=7)
+                   color_threshold=None, above_threshold_color="#333333")
+        ax.set_ylabel("Merge distance", color="#000000")
+        ax.set_xlabel("Phone models", color="#000000")
+        ax.set_title("Ward linkage dendrogram", color="#000000", pad=14, fontsize=15, fontweight="bold")
+        ax.tick_params(colors="#000000", labelsize=7)
         for spine in ax.spines.values():
-            spine.set_color("#34465e")
-        ax.grid(axis="y", alpha=.12, color="#9fb4cc")
+            spine.set_color("#999999")
+        ax.grid(axis="y", alpha=.12, color="#999999")
         fig.tight_layout()
         st.pyplot(fig, use_container_width=True)
         plt.close(fig)
@@ -376,16 +472,16 @@ elif page == "Cluster Lab":
             "camera_mp": "Camera (MP)", "weight_g": "Weight (g)", "screen_inch": "Screen (inch)"}[v])
         chart_profile = profile[["segment", metric_feature]].sort_values(metric_feature)
         fig2 = px.bar(chart_profile, x="segment", y=metric_feature, color="segment", text_auto=".1f")
-        fig2.update_layout(template="plotly_dark", height=330, margin=dict(l=10, r=10, t=15, b=10),
-                           paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", showlegend=False,
+        fig2.update_layout(template="plotly_white", height=330, margin=dict(l=10, r=10, t=15, b=10),
+                           paper_bgcolor="#ffffff", plot_bgcolor="#ffffff", font=dict(color="#000000"), showlegend=False,
                            xaxis_title="", yaxis_title=metric_feature.replace("_", " ").title())
         st.plotly_chart(fig2, use_container_width=True, config={"displayModeBar": False})
     with tab3:
         st.markdown("#### Choosing the number of clusters")
         score_fig = px.line(silhouette_df, x="clusters", y="silhouette", markers=True, text="silhouette")
         score_fig.update_traces(line_width=3, marker_size=10, textposition="top center")
-        score_fig.update_layout(template="plotly_dark", height=360, margin=dict(l=10, r=10, t=25, b=10),
-                                paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        score_fig.update_layout(template="plotly_white", height=360, margin=dict(l=10, r=10, t=25, b=10),
+                                paper_bgcolor="#ffffff", plot_bgcolor="#ffffff", font=dict(color="#000000"),
                                 xaxis_title="Number of clusters (k)", yaxis_title="Silhouette score")
         st.plotly_chart(score_fig, use_container_width=True, config={"displayModeBar": False})
         st.info("The notebook uses 5 clusters. In this dataset, k=5 scores 0.656 and k=6 scores 0.654. The scores are nearly equal, so retaining 5 keeps the segments simpler without a meaningful silhouette-score loss.")
@@ -454,3 +550,4 @@ st.markdown(
     'Interactive assignment: Nearest Centroid</div>',
     unsafe_allow_html=True,
 )
+
